@@ -116,6 +116,15 @@ describe("ofetch", () => {
     );
   });
 
+  it("baseURL is overridden by an absolute request URL", async () => {
+    // A request URL with its own protocol should take precedence over baseURL,
+    // even when the protocols differ (e.g. http:// vs https://).
+    fetch.mockImplementationOnce(async () => new Response("ok"));
+    await $fetch("http://example.com/foo", { baseURL: "https://example.com" });
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0][0]).to.equal("http://example.com/foo");
+  });
+
   it("stringifies posts body automatically", async () => {
     const { body } = await $fetch(getURL("post"), {
       method: "POST",

@@ -34,11 +34,20 @@ export function joinURL(base?: string, path?: string): string {
   return base + path;
 }
 
+const PROTOCOL_REGEX = /^[\s\0]*[\w+.-]+:\/\//;
+
+/**
+ * Checks if the input has an absolute protocol (e.g. `http://`, `https://`).
+ */
+function hasProtocol(input: string): boolean {
+  return PROTOCOL_REGEX.test(input);
+}
+
 /**
  * Adds the base path to the input path, if it is not already present.
  */
 export function withBase(input = "", base = ""): string {
-  if (!base || base === "/") {
+  if (!base || base === "/" || hasProtocol(input)) {
     return input;
   }
 
